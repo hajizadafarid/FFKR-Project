@@ -1,44 +1,66 @@
-🔍 Lost & Found Matcher
-An AI-powered image similarity search engine built with Streamlit. This application helps users find lost items by matching uploaded photos against a reported database using state-of-the-art Computer Vision (ViT) or lightweight perceptual hashing.
+# 🔍 Lost & Found Matcher
 
-✨ Key Features
-Dual-Engine CV Pipeline: Uses Vision Transformers (ViT) for high-accuracy matching.
+An AI-powered image similarity search engine built with Streamlit. Upload a photo of a found item and get the top 10 most similar lost reports from the database. Uses Vision Transformers (ViT) for high-accuracy matching, with a lightweight perceptual-hashing fallback when deep learning dependencies are not installed.
 
-Smart Search: Upload a photo of a found item to instantly see the top 10 most similar lost reports.
+---
 
-Report System: Easy-to-use form to report lost items including photo upload, category selection, and location tracking.
+## ✨ Features
 
-Interactive Gallery: Browse the entire database with real-time filtering by category or item name.
+- **Dual-engine CV pipeline** — Vision Transformers (ViT) for high-accuracy matching when `torch` and `timm` are installed; otherwise pHash + dHash + color histogram (Pillow + NumPy).
+- **Smart search** — Upload a photo to instantly see the top 10 most similar lost reports (cosine similarity on embeddings).
+- **Report system** — Report lost items with photo upload, category, location, and optional description.
+- **Interactive gallery** — Browse the database with filtering by category or item name.
+- **Dark-mode UI** — Custom-styled interface with similarity progress bars and rank-based highlighting.
 
-Dark-Mode UI: Custom CSS-styled interface with similarity progress bars and rank-based highlighting.
+---
 
-⚙️ Technical Architecture
-The app uses a hybrid approach to compute image embeddings:
+## ⚙️ Technical overview
 
-Primary (Deep Learning): If torch and timm are installed, it utilizes a Vision Transformer (ViT-Small) to generate high-dimensional feature vectors. Similarity is calculated via Cosine Similarity.
+| Mode | When | How |
+|------|------|-----|
+| **Deep learning** | `torch` and `timm` installed | ViT-Small (or ResNet) embeddings via `timm`; similarity via cosine similarity. |
+| **Lightweight** | No `torch` / `timm` | Perceptual hash (pHash, dHash) + color histogram; no GPU required. |
 
-🚀 Getting Started
-1. Prerequisites
-Ensure you have Python 3.8+ installed.
+`gallery_meta.json` stores report metadata; image files live in `gallery/`. The app syncs metadata with the files on load.
 
-2. Installation
-Install the required dependencies using pip:
+---
 
-Bash
+## 🚀 Getting started
+
+### Prerequisites
+
+- Python **3.8+**
+
+### Installation
+
+```bash
 pip install -r requirements.txt
-3. Project Structure
-Your directory should look like this:
+```
 
-Plaintext
+For a **lightweight install** (pHash-only, no PyTorch), comment out or remove the optional block in `requirements.txt`:
+
+```text
+# Optional — remove if you want the lightweight pHash-only mode
+# torch>=2.0
+# torchvision>=0.15
+# timm>=0.9
+```
+
+### Project structure
+
+```text
 .
-├── app.py               # Main Streamlit application
-├── gallery_meta.json    # Database (generated automatically)
-├── gallery/             # Folder containing uploaded images
-└── README.md           
-└── requirements.txt
+├── app.py              # Main Streamlit application
+├── gallery_meta.json   # Report metadata (created/updated by the app)
+├── gallery/            # Uploaded images (created on first run)
+├── requirements.txt
+└── README.md
+```
 
-4. Running the App
-Navigate to the project folder and run:
+### Run the app
 
-Bash
+```bash
 streamlit run app.py
+```
+
+Then open the URL shown in the terminal (usually `http://localhost:8501`).
